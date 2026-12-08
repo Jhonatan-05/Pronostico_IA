@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pronóstico IA - Fútbol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-a"></div>
+  <div class="bg-glow bg-glow-b"></div>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M7.2 7.2l2.1 2.1M14.7 14.7l2.1 2.1M16.8 7.2l-2.1 2.1M9.3 14.7l-2.1 2.1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div>
+        <p class="brand-name">Pronóstico <span class="accent">IA</span></p>
+        <p class="brand-tag">Predicciones de fútbol basadas en datos (ligas y Champions)</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Conectando...</span></span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <p class="eyebrow">Motor de pronósticos</p>
+      <h1>Predicciones <span class="accent">claras</span>, antes del pitazo.</h1>
+      <p class="hero-sub">Probabilidades 1X2 y goles esperados calculados con un modelo estadístico (Poisson) a partir del rendimiento real de la temporada. Datos actualizados desde football-data.org.</p>
+    </section>
+
+    <section class="controls card">
+      <div class="control-group">
+        <label class="control-label" for="leagueSelect">Competición</label>
+        <div class="select-wrap">
+          <select id="leagueSelect" class="league-select">
+            <option value="PL">Premier League (Inglaterra)</option>
+            <option value="PD">LaLiga (España)</option>
+            <option value="SA">Serie A (Italia)</option>
+            <option value="BL1">Bundesliga (Alemania)</option>
+            <option value="FL1">Ligue 1 (Francia)</option>
+            <option value="CL">UEFA Champions League (Europa)</option>
+          </select>
+        </div>
+      </div>
+      <div class="control-group control-group-meta">
+        <p class="meta-label">Base del análisis</p>
+        <p class="meta-value" id="statsBasis">—</p>
+      </div>
+      <div class="control-group control-group-action">
+        <button id="refreshBtn" class="btn-refresh" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M20 12a8 8 0 0 0-13.66-5.66L4 9m0 3a8 8 0 0 0 13.66 5.66L20 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Actualizar</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="section-head">
+      <div>
+        <h2 class="section-title">Próximos partidos</h2>
+        <p class="section-sub" id="matchesSubtitle">Cargando partidos programados...</p>
+      </div>
+      <span class="badge" id="matchCountBadge">0 partidos</span>
+    </section>
+
+    <div id="errorBox" class="error-box" style="display:none;"></div>
+    <div id="matchesList" class="matches-list">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Calculando pronósticos...</p>
+      </div>
+    </div>
+
+    <section class="notes card">
+      <h3 class="notes-title">Cómo se calcula</h3>
+      <ul class="notes-list">
+        <li><span class="note-bullet"></span><span><strong>Modelo Poisson</strong> sobre goles esperados: combina la fuerza ofensiva/defensiva de cada equipo en la temporada (local/visitante) con la media de la liga.</span></li>
+        <li><span class="note-bullet"></span><span><strong>Ajuste por forma:</strong> los últimos 5 partidos ajustan ligeramente la expectativa (máx. ±10%).</span></li>
+        <li><span class="note-bullet"></span><span><strong>Datos en vivo:</strong> los partidos y estadísticas se consultan desde football-data.org (requiere tu API key gratuita en el servidor).</span></li>
+        <li><span class="note-bullet"></span><span><strong>Nota:</strong> es una estimación estadística, no una garantía. El fútbol tiene incertidumbre real.</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Pronóstico IA · Modelo estadístico Poisson · Datos: <a href="https://www.football-data.org/" target="_blank" rel="noopener">football-data.org</a></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
