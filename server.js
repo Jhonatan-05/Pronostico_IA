@@ -58,7 +58,7 @@ function setCache(key, value, ttlMs) {
 
 async function apiFetch(endpoint) {
   if (!API_KEY) {
-    const err = new Error("Falta FOOTBALL_DATA_API_KEY en el archivo .env");
+    const err = new Error("Falta FOOTBALL_DATA_API_KEY. Configúrala en .env (local) o en las variables de entorno del hosting (ej. Vercel).");
     err.status = 400;
     throw err;
   }
@@ -976,7 +976,11 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Pronostico IA corriendo en http://localhost:${PORT}`);
-  if (!API_KEY) console.log("AVISO: configura FOOTBALL_DATA_API_KEY en .env para obtener datos reales.");
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Pronostico IA corriendo en http://localhost:${PORT}`);
+    if (!API_KEY) console.log("AVISO: configura FOOTBALL_DATA_API_KEY en .env o en las variables de entorno del hosting.");
+  });
+}
+
+module.exports = app;

@@ -62,6 +62,20 @@ Luego abre en el navegador:
 
 - http://localhost:3000
 
+## Despliegue en Vercel
+
+En Vercel **no uses un archivo `.env`** subido al proyecto. Debes configurar las variables en el panel:
+
+1. Vercel > Project > **Settings** > **Environment Variables**
+2. Agrega:
+   - `FOOTBALL_DATA_API_KEY` = tu key de football-data.org
+   - `APIFOOTBALL_KEY` = tu key de API-Football (opcional, para bajas/alineaciones/cuotas)
+3. Haz **Redeploy** (importante: las variables se aplican en un nuevo deploy)
+
+Este proyecto ya incluye:
+- `api/[...path].js` (función serverless para `/api/*`)
+- `vercel.json` (ruteo a la API y archivos de `public/`)
+
 ## Endpoints locales
 
 - `GET /api/health` — estado del servidor y si hay API key configurada
