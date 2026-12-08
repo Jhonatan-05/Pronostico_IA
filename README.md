@@ -4,13 +4,20 @@ Página web + API local para mostrar pronósticos de partidos de las 5 grandes l
 
 ## Qué incluye
 
-- **Frontend** (HTML/CSS/JS): lista de próximos partidos por liga, con:
+- **Frontend** (HTML/CSS/JS): lista de próximos partidos por competición, con:
   - Probabilidades 1X2 (Local / Empate / Visitante)
-  - Goles esperados (xG aproximado) por equipo
+  - Goles esperados por equipo
   - Marcadores más probables
   - Forma reciente (últimos 5 partidos)
-- **Backend** (Node.js + Express): se conecta a la API de football-data.org, calcula el pronóstico y lo expone en endpoints locales.
-- **Modelo de pronóstico**: Poisson basado en fuerza ofensiva/defensiva por equipo (local/visitante) usando partidos finalizados de la temporada, con un ajuste leve por forma reciente.
+  - Mercados extra: **Over/Under 2.5** y **BTTS (ambos anotan)**
+  - Indicadores de **confianza** y **Elo**
+- **Backend** (Node.js + Express): se conecta a football-data.org, calcula el pronóstico y lo expone en endpoints locales.
+- **Modelo de pronóstico**: híbrido **Poisson + Elo** (blend) usando partidos finalizados de la temporada, con ajustes por forma reciente y descanso entre partidos.
+- **Backtesting**: endpoint y panel en la UI para medir rendimiento histórico (accuracy, Brier score, log loss, calibración) con validación *walk-forward*.
+- **Integración secundaria (API-Football / API-Sports)** opcional:
+  - Lesiones (para ajustar disponibilidad automáticamente)
+  - Alineaciones (cuando están disponibles)
+  - Cuotas 1X2 (comparación modelo vs. mercado implícito)
 
 > Nota: el pronóstico es una estimación estadística, no una garantía.
 
@@ -21,7 +28,10 @@ Página web + API local para mostrar pronósticos de partidos de las 5 grandes l
 - `SA` Serie A (Italia)
 - `BL1` Bundesliga (Alemania)
 - `FL1` Ligue 1 (Francia)
+- `PPL` Primeira Liga (Portugal)
+- `DED` Eredivisie (Países Bajos)
 - `CL` UEFA Champions League (Europa)
+- `EL` UEFA Europa League (Europa)
 
 ## Requisitos
 
@@ -55,23 +65,50 @@ Luego abre en el navegador:
 ## Endpoints locales
 
 - `GET /api/health` — estado del servidor y si hay API key configurada
-- `GET /api/leagues` — ligas soportadas
-- `GET /api/matches?league=PL` — próximos partidos + pronósticos (`PL`, `PD`, `SA`, `BL1`, `FL1`, `CL`)
-- `GET /api/standings?league=PL` — tabla/clasificación de la competición (útil para extender la app)
+- `GET /api/leagues` — competiciones soportadas
+- `GET /api/matches?league=PL` — próximos partidos + pronósticos (`PL`, `PD`, `SA`, `BL1`, `FL1`, `PPL`, `DED`, `CL`, `EL`)
+- `GET /api/standings?league=PL` — tabla/clasificación de la competición
+- `GET /api/backtest?league=PL&limit=120&minTrain=40` — backtest histórico (walk-forward) de la competición
 
 ## Cómo funciona el pronóstico (resumen)
 
-1. Se descargan los partidos finalizados de la liga (temporada actual) desde football-data.org.
-2. Se calculan promedios de goles de la liga y fuerzas de ataque/defensa de cada equipo (separando local/visitante).
-3. Se estiman goles esperados para el partido (`λ` local y visitante).
-4. Se usa una distribución de Poisson para obtener probabilidades de marcadores, 1X2 y marcadores más probables.
-5. Se aplica un ajuste pequeño (±10%) según la forma de los últimos 5 partidos.
+1. Se descargan los partidos finalizados de la competición (temporada actual) desde football-data.org.
+2. Se calculan promedios de goles y fuerzas de ataque/defensa de cada equipo (local/visitante).
+3. Se construye un **rating Elo dinámico** por equipo a partir de resultados históricos de la temporada.
+4. Se estiman goles esperados (`λ` local/visitante) y se usa **Poisson** para obtener 1X2, marcadores probables, Over/Under 2.5 y BTTS.
+5. Se hace un **blend Poisson + Elo** para la probabilidad 1X2 (más estable que usar un solo modelo).
+6. Se aplican ajustes suaves por forma reciente y descanso entre partidos.
 
-## Limitaciones y siguientes mejoras
+## Ajustes por lesiones / alineaciones (manual, opcional)
+
+football-data.org (plan gratuito) no trae lesiones ni alineaciones confirmadas. Para no inventar datos, la app soporta un ajuste manual opcional:
+
+1. Copia `data/adjustments.example.json` a `data/adjustments.json`
+2. Agrega multiplicadores de disponibilidad (ej. `0.92` si faltan jugadores importantes)
+3. Reinicia el servidor
+
+El modelo aplicará esos multiplicadores a los goles esperados del partido/equipo.
+
+## Backtesting (acierto histórico y calibración)
+
+La app incluye un endpoint de validación walk-forward:
+
+- `GET /api/backtest?league=PL&limit=120&minTrain=40`
+
+Métricas:
+- **Accuracy 1X2** (acierto del pick más probable)
+- **Brier score** (calidad probabilística; menor es mejor)
+- **Log loss** (menor es mejor)
+- **Calibración** por rangos de confianza (probabilidad predicha vs. acierto real)
+
+Esto ayuda a ver si el modelo está "confiado" de más o de menos y en qué tipo de resultados falla.
+
+## Limitaciones actuales
 
 - El plan gratuito de football-data.org tiene límite de peticiones (por eso el servidor usa caché en memoria).
-- No incluye lesiones, alineaciones, clima ni cuotas de mercado (se pueden integrar con otras fuentes/APIs).
-- Mejoras posibles: historial de aciertos, backtesting, modelo Elo, más ligas, página de detalle por partido/equipo.
+- Lesiones/alineaciones no se obtienen automáticamente (solo ajuste manual por archivo local, o integración futura con otra API).
+- El backtest usa datos de la temporada disponible en la API (no histórico multi-temporada profundo).
+- Es un modelo estadístico; no considera clima, rotaciones de último minuto o mercado de apuestas en tiempo real.
 
 ## Estructura
 

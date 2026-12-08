@@ -24,44 +24,71 @@
       </div>
       <div>
         <p class="brand-name">Pronóstico <span class="accent">IA</span></p>
-        <p class="brand-tag">Predicciones de fútbol basadas en datos (ligas y Champions)</p>
+        <p class="brand-tag">Predicciones de fútbol basadas en datos</p>
       </div>
     </div>
-    <div class="header-meta">
+    <div class="header-actions">
       <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Conectando...</span></span>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Cambiar tema" aria-pressed="false" title="Cambiar a modo oscuro">
+        <span class="theme-toggle-icon" id="themeToggleIcon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 1 0 9.8 9.8Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="theme-toggle-text" id="themeToggleText">Modo oscuro</span>
+      </button>
     </div>
   </header>
 
   <main class="container">
-    <section class="hero">
-      <p class="eyebrow">Motor de pronósticos</p>
-      <h1>Predicciones <span class="accent">claras</span>, antes del pitazo.</h1>
-      <p class="hero-sub">Probabilidades 1X2 y goles esperados calculados con un modelo estadístico (Poisson) a partir del rendimiento real de la temporada. Datos actualizados desde football-data.org.</p>
-    </section>
-
-    <section class="controls card">
-      <div class="control-group">
-        <label class="control-label" for="leagueSelect">Competición</label>
-        <div class="select-wrap">
-          <select id="leagueSelect" class="league-select">
-            <option value="PL">Premier League (Inglaterra)</option>
-            <option value="PD">LaLiga (España)</option>
-            <option value="SA">Serie A (Italia)</option>
-            <option value="BL1">Bundesliga (Alemania)</option>
-            <option value="FL1">Ligue 1 (Francia)</option>
-            <option value="CL">UEFA Champions League (Europa)</option>
-          </select>
+    <section class="hero panel">
+      <div class="hero-copy">
+        <p class="eyebrow">Panel de pronósticos</p>
+        <h1>Pronósticos de fútbol, <span class="accent">en un solo lugar</span>.</h1>
+        <p class="hero-sub">Consulta los próximos partidos, compara probabilidades y revisa los mercados principales con una vista clara y organizada.</p>
+      </div>
+      <div class="hero-aside">
+        <div class="hero-kpi">
+          <span class="hero-kpi-label">Vista</span>
+          <span class="hero-kpi-value">Próximos partidos</span>
+        </div>
+        <div class="hero-kpi">
+          <span class="hero-kpi-label">Mercados</span>
+          <span class="hero-kpi-value">1X2 · Over/Under · BTTS</span>
+        </div>
+        <div class="hero-kpi">
+          <span class="hero-kpi-label">Experiencia</span>
+          <span class="hero-kpi-value">Clara y rápida</span>
         </div>
       </div>
-      <div class="control-group control-group-meta">
-        <p class="meta-label">Base del análisis</p>
-        <p class="meta-value" id="statsBasis">—</p>
+    </section>
+
+    <section class="controls card controls-panel">
+      <div class="controls-main">
+        <div class="control-group">
+          <label class="control-label" for="leagueSelect">Competición</label>
+          <div class="select-wrap">
+            <select id="leagueSelect" class="league-select">
+              <option value="PL">Premier League (Inglaterra)</option>
+              <option value="PD">LaLiga (España)</option>
+              <option value="SA">Serie A (Italia)</option>
+              <option value="BL1">Bundesliga (Alemania)</option>
+              <option value="FL1">Ligue 1 (Francia)</option>
+              <option value="PPL">Primeira Liga (Portugal)</option>
+              <option value="DED">Eredivisie (Países Bajos)</option>
+              <option value="CL">UEFA Champions League (Europa)</option>
+              <option value="EL">UEFA Europa League (Europa)</option>
+            </select>
+          </div>
+        </div>
+        <div class="control-group control-group-action">
+          <button id="refreshBtn" class="btn-refresh" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M20 12a8 8 0 0 0-13.66-5.66L4 9m0 3a8 8 0 0 0 13.66 5.66L20 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span>Actualizar</span>
+          </button>
+        </div>
       </div>
-      <div class="control-group control-group-action">
-        <button id="refreshBtn" class="btn-refresh" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M20 12a8 8 0 0 0-13.66-5.66L4 9m0 3a8 8 0 0 0 13.66 5.66L20 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <span>Actualizar</span>
-        </button>
+      <div class="controls-meta">
+        <p class="meta-label">Actualización</p>
+        <p class="meta-value" id="statsBasis">—</p>
       </div>
     </section>
 
@@ -77,23 +104,26 @@
     <div id="matchesList" class="matches-list">
       <div class="loading-state">
         <div class="spinner"></div>
-        <p>Calculando pronósticos...</p>
+        <p>Cargando pronósticos...</p>
       </div>
     </div>
 
-    <section class="notes card">
-      <h3 class="notes-title">Cómo se calcula</h3>
-      <ul class="notes-list">
-        <li><span class="note-bullet"></span><span><strong>Modelo Poisson</strong> sobre goles esperados: combina la fuerza ofensiva/defensiva de cada equipo en la temporada (local/visitante) con la media de la liga.</span></li>
-        <li><span class="note-bullet"></span><span><strong>Ajuste por forma:</strong> los últimos 5 partidos ajustan ligeramente la expectativa (máx. ±10%).</span></li>
-        <li><span class="note-bullet"></span><span><strong>Datos en vivo:</strong> los partidos y estadísticas se consultan desde football-data.org (requiere tu API key gratuita en el servidor).</span></li>
-        <li><span class="note-bullet"></span><span><strong>Nota:</strong> es una estimación estadística, no una garantía. El fútbol tiene incertidumbre real.</span></li>
-      </ul>
+
+
+    <section class="section-head section-head-secondary">
+      <div>
+        <h2 class="section-title">Rendimiento histórico</h2>
+        <p class="section-sub" id="backtestSubtitle">Consulta el rendimiento histórico de la competición seleccionada.</p>
+      </div>
+      <button id="backtestBtn" class="btn-secondary" type="button">Ver rendimiento</button>
     </section>
+    <div id="backtestBox" class="card backtest-box">
+      <p class="backtest-empty">Pulsa "Ver rendimiento" para mostrar el resumen histórico de la competición.</p>
+    </div>
   </main>
 
   <footer class="site-footer">
-    <p>Pronóstico IA · Modelo estadístico Poisson · Datos: <a href="https://www.football-data.org/" target="_blank" rel="noopener">football-data.org</a></p>
+    <p>Pronóstico IA · Panel de pronósticos de fútbol</p>
   </footer>
 
   <script src="app.js"></script>

@@ -1,0 +1,15 @@
+{
+  "teams": {
+    "64": {
+      "availability": 0.94,
+      "note": "Ejemplo: bajas/rotación (afecta expectativas de goles)"
+    }
+  },
+  "matches": {
+    "123456": {
+      "homeAvailability": 0.92,
+      "awayAvailability": 0.98,
+      "note": "Ejemplo: ajuste puntual por alineación confirmada"
+    }
+  }
+}
